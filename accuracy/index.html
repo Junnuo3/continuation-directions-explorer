@@ -89,6 +89,7 @@ audio{width:100%;height:32px;margin-top:6px}
 .rollsvg svg{display:block;max-width:none;width:auto;height:auto}
 .gtn{fill:var(--ink);opacity:.2}
 .mel{fill:#d6409f}.acc{fill:#4f9d69}.pre{fill:var(--muted);opacity:.75}
+.ci{font-size:11px;color:var(--muted);font-weight:400}
 .barlab{font-size:11px;fill:var(--ink)}.barsc{font-size:10.5px;fill:var(--muted)}.axl{font-size:10px;fill:var(--muted)}
 .sw2{display:inline-block;width:18px;height:8px;border-radius:2px;vertical-align:middle;margin:0 4px 0 10px}
 details{margin:8px 0}
@@ -281,12 +282,15 @@ render();
 
 // ---------------------------------------------------------------- steering with each approach's names
 const S4 = A.steer4 || {};
+const RCONDS = ["A", "B", "C", "D", "R"];
+const CLABEL = c => c === "R" ? "R · plain AMT, no choice (reference)" : c === "free" ? "Plain AMT, no choice (reference)" : P0.methods[c].label;
 let S4B = Object.keys(S4).sort((a, b) => a - b)[0], S4P = 0, s4audio = null, s4raf = null, s4playing = null;
 const NOTE = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 $("s4intro").innerHTML = `Can a user who knows what they want get there by reading the group names? The target is the <b>real continuation</b> of the song (POP909,
- never used to build anything). At every bar, AMT offers 256 candidate bars; each approach groups and names them; a rule that reads <b>only that approach's names</b>
+ never used to build anything), 32 bars after each of ${(S4[Object.keys(S4)[0]] || {}).n_prefixes || ""} prefixes. At every bar, AMT offers 256 candidate bars; each approach groups and names them; a rule that reads <b>only that approach's names</b>
  picks the group whose name best matches what the real song does next (each checkable claim in a name counts +1 if the real bar has it, −1 if not) and keeps the group's
  typical sample; the next bar is generated from there. All four approaches use the same rule, prefixes and number of candidates; only their groups and names differ.
+ <b>R</b> is the reference without any choice: a random candidate of the same 256 at every bar, i.e. plain AMT.
  Similarity to the real continuation, per bar and averaged: <b>facts</b> (opening chord, chord vs before, ending, melody reuse, contour, register, activity, accompaniment
  density), <b>pitch classes</b> (cosine of the notes' pitch-class content), <b>rhythm</b> (cosine of the onset patterns on a 16th grid) and
  <b>density</b> (how close the number of notes is to the real bar's: the smaller count divided by the larger, so 0.5 means half or twice as many notes).
@@ -296,11 +300,20 @@ $("s4legend").innerHTML = `<span class="sw2" style="background:#d6409f"></span>m
  Above each bar: the group that was chosen; hover for all the options and their scores. Below: facts matched in that bar, and notes in that bar / in the real bar.`;
 function s4table() {
   const D = S4[S4B]; if (!D) { $("s4table").innerHTML = '<span class="muted">not available yet</span>'; return; }
-  const S = D.summary, rows = CONDS.filter(c => S[c]).map(c => [P0.methods[c].label, S[c], c === "D"]);
-  if (S.free) rows.push(["Plain AMT, no choice (reference)", S.free, false]);
-  $("s4table").innerHTML = `<table><tr><th>Average over ${D.prefixes.length} prefixes, ${S4B} bars</th><th class="num">Facts matched</th><th class="num">Pitch-class similarity</th><th class="num">Rhythm similarity</th><th class="num">Density similarity</th></tr>
-   ${rows.map(([l, r]) => `<tr><td>${esc(l)}</td><td class="num"><b>${pct(r.fact_match)}</b></td><td class="num">${(r.pitch_class ?? 0).toFixed(2)}</td><td class="num">${(r.rhythm ?? 0).toFixed(2)}</td><td class="num">${r.density == null ? "–" : r.density.toFixed(2)}</td></tr>`).join("")}</table>
-   <div class="small muted" style="margin-top:4px">Similarities run from 0 (unrelated) to 1 (identical). Three prefixes is a demonstration, not a statistical test; listen to the rolls below.</div>`;
+  const S = D.summary, CI = D.ci || {}, rows = RCONDS.filter(c => S[c]).map(c => [c, S[c], CI[c] || {}]);
+  if (S.free) rows.push(["free", S.free, {}]);
+  const K = [["fact_match", "Facts matched", v => (100 * v).toFixed(1) + "%"], ["pitch_class", "Pitch-class similarity", v => v.toFixed(2)], ["rhythm", "Rhythm similarity", v => v.toFixed(2)], ["density", "Density similarity", v => v.toFixed(2)]];
+  const cell = (r, ci, k, f) => r[k] == null ? "–" : `<b>${f(r[k])}</b>` + (ci[k] ? `<div class="ci">${f(ci[k][0])}–${f(ci[k][1])}</div>` : "");
+  const T = D.tests;
+  const vsR = T ? `<div class="small muted" style="margin-top:6px">Each approach vs R, per prefix (better / worse; Wilcoxon signed-rank, Holm-adjusted over the 10 pairs of each measure):
+     ${K.map(([k, lab]) => `<br>${esc(lab)}: ` + ["A", "B", "C", "D"].map(c => { const t = T[k] && T[k][`${c}-R`]; return t ? `${c} ${t.wins}/${t.losses} (p ${t.p_holm < 0.001 ? "&lt; 0.001" : t.p_holm.toFixed(3)})` : ""; }).join(" · ")).join("")}
+     <br>Between approaches (better / worse, only pairs with Holm-adjusted p &lt; 0.05; every other pair is not distinguishable):
+     ${K.map(([k, lab]) => { const sig = ["A-B", "A-C", "A-D", "B-C", "B-D", "C-D"].map(pr => { const t = T[k] && T[k][pr]; if (!t || t.p_holm >= 0.05) return "";
+       const [a, b] = pr.split("-"), up = t.mean_diff > 0; return `${up ? a : b} &gt; ${up ? b : a} (${up ? t.wins : t.losses}/${up ? t.losses : t.wins})`; }).filter(Boolean);
+       return `<br>${esc(lab)}: ${sig.length ? sig.join(" · ") : "none"}`; }).join("")}</div>` : "";
+  $("s4table").innerHTML = `<table><tr><th>Average over ${D.prefixes.length} prefixes, ${S4B} bars (95% interval below)</th>${K.map(([, l]) => `<th class="num">${l}</th>`).join("")}</tr>
+   ${rows.map(([c, r, ci]) => `<tr><td>${esc(CLABEL(c))}</td>${K.map(([k, , f]) => `<td class="num">${cell(r, ci, k, f)}</td>`).join("")}</tr>`).join("")}</table>
+   <div class="small muted" style="margin-top:4px">Similarities run from 0 (unrelated) to 1 (identical). The 95% intervals resample prefixes.</div>${vsR}`;
 }
 function s4stopAll() { if (s4audio) { s4audio.pause(); s4audio = null; } cancelAnimationFrame(s4raf); s4playing = null;
   document.querySelectorAll(".s4play").forEach(b => b.textContent = "▶ play"); document.querySelectorAll(".playhead").forEach(l => l.setAttribute("visibility", "hidden")); $("s4truth").textContent = "▶ real continuation"; }
@@ -322,7 +335,8 @@ function s4render() {
   s4table(); s4stopAll();
   const D = S4[S4B]; if (!D || !D.prefixes.length) { $("s4rolls").innerHTML = ""; return; }
   const p = D.prefixes[Math.min(S4P, D.prefixes.length - 1)], lo = p.lo, hi = p.hi, nb = hi - lo;
-  const all = [p.truth.notes, ...CONDS.map(c => p.conds[c].notes)].flat();
+  const RC = RCONDS.filter(c => p.conds[c]);
+  const all = [p.truth.notes, ...RC.map(c => p.conds[c].notes)].flat();
   let pmin = Math.min(...all.map(n => n[2])) - 2, pmax = Math.max(...all.map(n => n[2])) + 2;
   const rowh = 5.2, H = (pmax - pmin + 1) * rowh, top = 30, bottom = 31, left = 34;
   const avail = Math.max(600, Math.min(1180, document.querySelector(".wrap").clientWidth - 40));
@@ -331,7 +345,7 @@ function s4render() {
   const showGT = $("s4gt").checked;
   const rect = (n, cls, extra = 0) => `<rect class="${cls}" x="${x(Math.max(n[0], lo)).toFixed(1)}" y="${(y(n[2]) - extra).toFixed(1)}" width="${Math.max(1.5, (Math.min(n[1], hi) - Math.max(n[0], lo)) * pb - 1).toFixed(1)}" height="${(rowh - 0.6 + 2 * extra).toFixed(1)}" rx="1.2"/>`;
   let html = "";
-  for (const c of CONDS) {
+  for (const c of RC) {
     const cd = p.conds[c];
     let g = "";
     for (let m = Math.ceil(pmin / 12) * 12; m <= pmax; m += 12) g += `<line x1="${left}" x2="${W - 6}" y1="${y(m) + rowh}" y2="${y(m) + rowh}" stroke="var(--line)"/><text class="axl" x="2" y="${y(m) + rowh}">C${m / 12 - 1}</text>`;
@@ -341,6 +355,9 @@ function s4render() {
     g += cd.notes.map(n => rect(n, n[0] < 16 - 0.05 ? "pre" : (n[3] ? "mel" : "acc"))).join("");
     cd.choices.forEach((ch, k) => {
       const bx = x(16 + 4 * k), fm = cd.per_bar.fact_match ? cd.per_bar.fact_match[k] : null;
+      if (c === "R") { if (fm != null) g += `<text class="barsc" x="${bx + 3}" y="${top + H + 13}">facts ${pct(fm)}</text>`;
+        const nc = cd.per_bar.notes, ng = cd.per_bar.notes_real;
+        if (nc && ng) g += `<text class="barsc" x="${bx + 3}" y="${top + H + 26}">notes ${nc[k]} / ${ng[k]}</text>`; return; }
       const tipTxt = `Chosen: ${ch.name} (score ${ch.score})` + (ch.description ? ` — ${ch.description}` : "") + `\nOptions: ` + ch.options.map(o => `${o.name} [${o.score}]`).join(" · ");
       const label = ch.name.length * 6.2 > 4 * pb - 6 ? ch.name.slice(0, Math.max(3, Math.floor((4 * pb - 10) / 6.2))) + "…" : ch.name;
       g += `<g><title>${esc(tipTxt)}</title><text class="barlab" x="${bx + 3}" y="${top - 8}">${esc(label)}</text></g>`;
@@ -351,7 +368,7 @@ function s4render() {
     g += `<text class="barsc" x="${x(lo) + 3}" y="${top - 8}">prefix</text>`;
     g += `<line class="playhead" data-k="${c}" data-x0="${left}" data-pb="${pb}" x1="0" x2="0" y1="${top}" y2="${top + H}" stroke="var(--accent)" stroke-width="2" visibility="hidden"/>`;
     const mn = cd.mean || {};
-    html += `<div class="roll"><div class="rh"><span class="nm">${esc(P0.methods[c].label)}</span><button class="b s4play" data-k="${c}">▶ play</button>
+    html += `<div class="roll"><div class="rh"><span class="nm">${esc(CLABEL(c))}</span><button class="b s4play" data-k="${c}">▶ play</button>
       <span class="sc">facts ${pct(mn.fact_match)} · pitch classes ${(mn.pitch_class ?? 0).toFixed(2)} · rhythm ${(mn.rhythm ?? 0).toFixed(2)}${mn.density == null ? "" : ` · density ${mn.density.toFixed(2)}`}</span></div>
       <div class="rollsvg"><svg width="${W}" height="${top + H + bottom}" viewBox="0 0 ${W} ${top + H + bottom}" role="img" aria-label="piano roll ${c}">${g}</svg></div></div>`;
   }
@@ -359,7 +376,7 @@ function s4render() {
   document.querySelectorAll(".s4play").forEach(b => b.onclick = () => { const c = b.dataset.k; s4play(c, p.conds[c].clip, p.conds[c].beats, lo); });
 }
 if (Object.keys(S4).length) {
-  $("s4bars").innerHTML = Object.keys(S4).sort((a, b) => a - b).map(b => `<button data-b="${b}">${b} bars</button>`).join("");
+  $("s4bars").innerHTML = Object.keys(S4).length > 1 ? Object.keys(S4).sort((a, b) => a - b).map(b => `<button data-b="${b}">${b} bars</button>`).join("") : "";
   $("s4bars").onclick = e => { const b = e.target.dataset.b; if (b) { S4B = b; s4render(); } };
   const P4 = S4[S4B].prefixes;
   $("s4sel").innerHTML = P4.map((p, i) => `<option value="${i}">${esc(short(p.id))} · ${esc(p.title || "")} · ${esc(p.key)}</option>`).join("");
