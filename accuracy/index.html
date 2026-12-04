@@ -163,8 +163,8 @@ document.addEventListener("play", e => { document.querySelectorAll("audio").forE
 const aud = src => `<audio controls preload="none" src="${src}"></audio>`;
 
 // ---------------------------------------------------------------- intro
-$("intro").innerHTML = `This page compares the previous pipeline (A) with three changes applied one at a time (B, C, D) on the <b>same samples</b>, and lets you listen to every sample.
-Section 2 adds a fifth approach (E, graded names) and an upper bound (O). Generator: AMT music-medium-800k, top-p 0.98. Namer: Qwen3-32B.`;
+$("intro").innerHTML = `This page compares five ways to group and name the <b>same samples</b>: the previous pipeline (A), new readings (B), fact-defined groups
+named by Qwen (C) or by a template (D), and D's groups with graded names (E). Every sample can be played. Generator: AMT music-medium-800k, top-p 0.98. Namer: Qwen3-32B.`;
 // ---------------------------------------------------------------- explorer
 const P0 = X.prefixes[0];
 
@@ -286,20 +286,12 @@ const XLABEL = {"E": "E · fact groups + graded names", "R": "R · plain AMT, no
 const CLABEL = c => XLABEL[c] || P0.methods[c].label;
 let S4B = Object.keys(S4).sort((a, b) => a - b)[0], S4P = 0, s4audio = null, s4raf = null, s4playing = null;
 const NOTE = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
-$("s4intro").innerHTML = `Can a user who knows what they want get there by reading the group names? The target is the <b>real continuation</b> of the song (POP909,
- never used to build anything), 32 bars after each of ${(S4[Object.keys(S4)[0]] || {}).n_prefixes || ""} prefixes. At every bar, AMT offers 256 candidate bars; each approach groups and names them; a rule that reads <b>only that approach's names</b>
- picks the group whose name best matches what the real song does next (each checkable claim in a name counts +1 if the real bar has it, −1 if not) and keeps the group's
- typical sample; the next bar is generated from there. All name-based approaches (A–E) use the same rule, prefixes and number of candidates; only their groups and names differ.
- <b>E</b> keeps D's groups and names but grades every claim by how many of the group's samples have it (for example "Goes to IV (90%)"); the rule
- then adds the share when the real bar has it and subtracts it when not, instead of counting every claim as ±1.
- Two references bracket them. <b>R</b> makes no choice: a random candidate of the same 256 at every bar, i.e. plain AMT.
- <b>O</b> is not name-based: it scores <b>every candidate directly</b> against the real bar (facts matched; ties broken by pitch classes, rhythm and density)
- and keeps the best, so it shows how close the 256 candidates can get, an upper bound for any way of choosing among them.
- (Two more variants, finer fact groups with plain or graded names, were tried on 6 prefixes first; they did not clearly beat C and D there, so they were not run on all prefixes.)
- Similarity to the real continuation, per bar and averaged: <b>facts</b> (opening chord, chord vs before, ending, melody reuse, contour, register, activity, accompaniment
- density), <b>pitch classes</b> (cosine of the notes' pitch-class content), <b>rhythm</b> (cosine of the onset patterns on a 16th grid) and
- <b>density</b> (how close the number of notes is to the real bar's: the smaller count divided by the larger, so 0.5 means half or twice as many notes).
- Facts, pitch classes and rhythm do not notice missing chord notes; density does.`;
+$("s4intro").innerHTML = `Can someone who knows where the song goes get there by reading the group names? From each of ${(S4[Object.keys(S4)[0]] || {}).n_prefixes || ""} prefixes,
+ AMT offers 256 candidate bars at every bar; each approach groups and names them, and a rule that reads <b>only the names</b> picks the group closest to the
+ <b>real continuation</b> (POP909, unseen when building anything) and continues from its typical sample, for 32 bars. A claim scores +1 if the real bar has it and −1 if not;
+ E's graded claims (e.g. "Goes to IV (90%)") score ± that share. <b>R</b> takes a random candidate (plain AMT). <b>O</b> takes the candidate closest to the real bar,
+ an upper bound for any way of choosing among the 256. Similarity to the real bar: <b>facts</b> matched (chords, ending, melody, accompaniment),
+ <b>pitch classes</b> and <b>rhythm</b> (cosine), and <b>density</b> (smaller note count ÷ larger).`;
 $("s4legend").innerHTML = `<span class="sw2" style="background:#d6409f"></span>melody of the chosen continuation<span class="sw2" style="background:#4f9d69"></span>accompaniment
  <span class="sw2" style="background:var(--ink);opacity:.25"></span>real continuation (background)<span class="sw2" style="background:var(--muted)"></span>last prefix bar.
  Click a bar in a roll to play that approach from there (while the real continuation plays, a click moves it to that bar).
@@ -309,9 +301,11 @@ function s4table() {
   const S = D.summary, CI = D.ci || {}, rows = RCONDS.filter(c => S[c]).map(c => [c, S[c], CI[c] || {}]);
   if (S.free) rows.push(["free", S.free, {}]);
   const K = [["fact_match", "Facts matched", v => (100 * v).toFixed(1) + "%"], ["pitch_class", "Pitch-class similarity", v => v.toFixed(2)], ["rhythm", "Rhythm similarity", v => v.toFixed(2)], ["density", "Density similarity", v => v.toFixed(2)]];
-  const cell = (r, ci, k, f) => r[k] == null ? "–" : `<b>${f(r[k])}</b>` + (ci[k] ? `<div class="ci">${f(ci[k][0])}–${f(ci[k][1])}</div>` : "");
+  // bold the best of the real approaches (A–E, R) per column; O is an upper bound, not a competitor. Ties at the shown precision are all bold.
+  const best = Object.fromEntries(K.map(([k, , f]) => { const v = rows.filter(([c, r]) => c !== "O" && r[k] != null).map(([, r]) => r[k]); return [k, v.length ? f(Math.max(...v)) : null]; }));
+  const cell = (r, ci, k, f, c) => r[k] == null ? "–" : (c !== "O" && f(r[k]) === best[k] ? `<b>${f(r[k])}</b>` : f(r[k])) + (ci[k] ? `<div class="ci">${f(ci[k][0])}–${f(ci[k][1])}</div>` : "");
   $("s4table").innerHTML = `<table><tr><th>Average over ${D.prefixes.length} prefixes, ${S4B} bars (95% interval below)</th>${K.map(([, l]) => `<th class="num">${l}</th>`).join("")}</tr>
-   ${rows.map(([c, r, ci]) => `<tr><td>${esc(CLABEL(c))}</td>${K.map(([k, , f]) => `<td class="num">${cell(r, ci, k, f)}</td>`).join("")}</tr>`).join("")}</table>`;
+   ${rows.map(([c, r, ci]) => `<tr><td>${esc(CLABEL(c))}</td>${K.map(([k, , f]) => `<td class="num">${cell(r, ci, k, f, c)}</td>`).join("")}</tr>`).join("")}</table>`;
 }
 function s4stopAll() { if (s4audio) { s4audio.pause(); s4audio = null; } cancelAnimationFrame(s4raf); s4playing = null;
   document.querySelectorAll(".s4play").forEach(b => b.textContent = "▶ play"); document.querySelectorAll(".playhead").forEach(l => l.setAttribute("visibility", "hidden")); $("s4truth").textContent = "▶ real continuation"; }
