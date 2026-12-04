@@ -34,6 +34,6 @@ A comparison page for the rules pipeline (rebuilt 2026-11-26, in the style of th
 - **C:** fact-defined groups + Qwen.
 - **D:** fact-defined groups + names written from the definition.
 
-Every claim in every name is checked against the group's members. The page also keeps the steering experiment: the real POP909 continuation is the target, and picks made by reading the names are compared with random picks and plain sampling.
+Every claim in every name is checked against the group's members. The page also keeps the steering experiment over 32 bars: the real POP909 continuation is the target, and picks made by reading the names (A–D, and **E**: D's groups with graded names that state how many members have each fact) are compared with a random candidate (plain AMT) and with an oracle that scores every candidate directly against the real bar (an upper bound for the same candidate pools). Click a bar in a piano roll to play from there.
 
 No listening judgements have been collected. Method and numbers: `docs/accuracy_v2_ablation.md` and `docs/accuracy_v1_report.md` in the research repository.
