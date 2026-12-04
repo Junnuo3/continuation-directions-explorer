@@ -2,12 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>One-Bar Continuations</title>
 <style>
 :root{--bg:#fbfaf7;--panel:#fff;--ink:#1d1d1f;--muted:#6b6b70;--line:#e3e1db;--accent:#2f5d8a;--chip:#f1efe9;--rare:#b4b4b8}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161618;--panel:#1f1f22;--ink:#ececee;--muted:#a0a0a8;--line:#34343a;--accent:#8fb8e3;--chip:#2a2a2f;--rare:#6b6b72}}
-:root[data-theme="dark"]{--bg:#161618;--panel:#1f1f22;--ink:#ececee;--muted:#a0a0a8;--line:#34343a;--accent:#8fb8e3;--chip:#2a2a2f;--rare:#6b6b72}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
@@ -39,9 +38,11 @@ svg circle{cursor:pointer}
 .m.rep{border-color:var(--ink);font-weight:600}
 .m.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .note{color:var(--muted);font-size:12.5px}
+.sitenav{background:#fff;border-bottom:1px solid #e3e1db}.sitenav .in{max-width:1240px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px}.sitenav .brand{font-weight:650;font-size:15px;color:#1d1d1f;padding:12px 0;margin-right:auto}.sitenav nav{display:flex;flex-wrap:wrap;gap:0 20px}.sitenav nav a{color:#45454b;text-decoration:none;font-size:14px;padding:12px 0 10px;border-bottom:2px solid transparent}.sitenav nav a:hover{color:#2f5d8a;border-bottom-color:#c9d6e4}.sitenav nav a[aria-current="page"]{color:#2f5d8a;border-bottom-color:#2f5d8a;font-weight:600}@media (max-width:640px){.sitenav .brand{padding:9px 0 0;width:100%}.sitenav nav{gap:0 14px}.sitenav nav a{font-size:13px;padding:6px 0 6px}}
 </style>
 </head>
 <body>
+<div class="sitenav"><div class="in"><span class="brand">Continuation directions</span><nav aria-label="Pages"><a href="../index.html">16-beat explorer</a><a href="../onebar/index.html" aria-current="page">One-bar explorer</a><a href="../decisions/index.html">Choosing a continuation</a><a href="../accuracy/index.html">Grouping and naming</a></nav></div></div>
 <div class="wrap">
 <header>
   <h1>One-bar continuations: named clusters</h1>
@@ -71,8 +72,7 @@ const att = i => "a" + String(P.attempts[i]).padStart(3, "0");
 let P = D.prefixes[0], M = "rules", focus = null, current = null;
 
 $("sub").innerHTML = `${D.n_prefixes} POP909 prefixes × 64 generated one-bar continuations (three prefixes have 54–59; ${D.n_samples} in total). `
-  + `Generator: ${esc(D.model)}. Clusters per prefix and method; titles by ${esc(D.namer)}. The map places similar continuations close together. `
-  + `<a href="../index.html">16-beat explorer</a> · <a href="../decisions/index.html">choosing a continuation (sequential vs coarse-to-fine)</a>`;
+  + `Generator: ${esc(D.model)}. Clusters per prefix and method; titles by ${esc(D.namer)}. The map places similar continuations close together.`;
 $("psel").innerHTML = D.prefixes.map((p, i) => `<option value="${i}">${esc(p.title)} · ${esc(p.key || "")} · ${p.tempo} bpm (${p.id})</option>`).join("");
 $("mseg").innerHTML = Object.entries(D.prefixes[0].methods).map(([m, x]) => `<button data-m="${m}">${esc(x.label)}</button>`).join("");
 

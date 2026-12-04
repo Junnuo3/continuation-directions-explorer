@@ -2,15 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grouping and Naming Compared</title>
 <style>
 :root{--bg:#fbfaf7;--panel:#fff;--ink:#1d1d1f;--muted:#6b6b70;--line:#e3e1db;--accent:#2f5d8a;--accent2:#9db7d3;--chip:#f1efe9;--rare:#b4b4b8;
   --ok:#2d7a4b;--bad:#a83a3a;--warn:#9a6a12;--okbg:#e6f2ea;--badbg:#f7e6e6;--warnbg:#f6eedc}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161618;--panel:#1f1f22;--ink:#ececee;--muted:#a0a0a8;--line:#34343a;--accent:#8fb8e3;--accent2:#3f5f80;--chip:#2a2a2f;--rare:#6b6b72;
-  --ok:#6fc28f;--bad:#e07a7a;--warn:#e0b25a;--okbg:#1f3328;--badbg:#3a2224;--warnbg:#3a3020}}
-:root[data-theme="dark"]{--bg:#161618;--panel:#1f1f22;--ink:#ececee;--muted:#a0a0a8;--line:#34343a;--accent:#8fb8e3;--accent2:#3f5f80;--chip:#2a2a2f;--rare:#6b6b72;
-  --ok:#6fc28f;--bad:#e07a7a;--warn:#e0b25a;--okbg:#1f3328;--badbg:#3a2224;--warnbg:#3a3020}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px 40px}
@@ -20,7 +17,6 @@ h2{font-size:17px;margin:28px 0 6px;padding-top:10px;border-top:1px solid var(--
 h3{font-size:12.5px;margin:14px 0 6px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
 .sub{color:var(--muted);max-width:940px}
 a{color:var(--accent)}
-.nav{font-size:13px;color:var(--muted);margin-bottom:6px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .tile .lab{font-size:12.5px;color:var(--muted)}
@@ -88,6 +84,7 @@ audio{width:100%;height:32px;margin-top:6px}
 .rollsvg{overflow-x:auto}
 .rollsvg svg{display:block;max-width:none;width:auto;height:auto}
 .gtn{fill:var(--ink);opacity:.2}
+.rollsvg svg{cursor:pointer}.bhover{fill:var(--accent);opacity:.12;pointer-events:none}
 .mel{fill:#d6409f}.acc{fill:#4f9d69}.pre{fill:var(--muted);opacity:.75}
 .ci{font-size:11px;color:var(--muted);font-weight:400}
 .barlab{font-size:11px;fill:var(--ink)}.barsc{font-size:10.5px;fill:var(--muted)}.axl{font-size:10px;fill:var(--muted)}
@@ -96,13 +93,14 @@ details{margin:8px 0}
 summary{cursor:pointer;color:var(--accent)}
 ul.lim li{margin:4px 0}
 code{font-size:12px}
+.sitenav{background:#fff;border-bottom:1px solid #e3e1db}.sitenav .in{max-width:1240px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px}.sitenav .brand{font-weight:650;font-size:15px;color:#1d1d1f;padding:12px 0;margin-right:auto}.sitenav nav{display:flex;flex-wrap:wrap;gap:0 20px}.sitenav nav a{color:#45454b;text-decoration:none;font-size:14px;padding:12px 0 10px;border-bottom:2px solid transparent}.sitenav nav a:hover{color:#2f5d8a;border-bottom-color:#c9d6e4}.sitenav nav a[aria-current="page"]{color:#2f5d8a;border-bottom-color:#2f5d8a;font-weight:600}@media (max-width:640px){.sitenav .brand{padding:9px 0 0;width:100%}.sitenav nav{gap:0 14px}.sitenav nav a{font-size:13px;padding:6px 0 6px}}
 </style>
 </head>
 <body>
+<div class="sitenav"><div class="in"><span class="brand">Continuation directions</span><nav aria-label="Pages"><a href="../index.html">16-beat explorer</a><a href="../onebar/index.html">One-bar explorer</a><a href="../decisions/index.html">Choosing a continuation</a><a href="../accuracy/index.html" aria-current="page">Grouping and naming</a></nav></div></div>
 <div class="wrap">
 <header>
-  <div class="nav"><a href="../index.html">16-beat explorer</a> · <a href="../onebar/index.html">one-bar explorer</a> · <a href="../decisions/index.html">choosing a continuation</a></div>
-  <h1>Four ways to group and name the same continuations</h1>
+  <h1>Ways to group and name the same continuations</h1>
   <div class="sub" id="intro"></div>
 </header>
 <section id="sec1">
@@ -166,7 +164,7 @@ const aud = src => `<audio controls preload="none" src="${src}"></audio>`;
 
 // ---------------------------------------------------------------- intro
 $("intro").innerHTML = `This page compares the previous pipeline (A) with three changes applied one at a time (B, C, D) on the <b>same samples</b>, and lets you listen to every sample.
-Generator: AMT music-medium-800k, top-p 0.98. Namer: Qwen3-32B.`;
+Section 2 adds a fifth approach (E, graded names) and an upper bound (O). Generator: AMT music-medium-800k, top-p 0.98. Namer: Qwen3-32B.`;
 // ---------------------------------------------------------------- explorer
 const P0 = X.prefixes[0];
 
@@ -282,21 +280,29 @@ render();
 
 // ---------------------------------------------------------------- steering with each approach's names
 const S4 = A.steer4 || {};
-const RCONDS = ["A", "B", "C", "D", "R"];
-const CLABEL = c => c === "R" ? "R · plain AMT, no choice (reference)" : c === "free" ? "Plain AMT, no choice (reference)" : P0.methods[c].label;
+const RCONDS = ["A", "B", "C", "D", "E", "R", "O"];
+const XLABEL = {"E": "E · fact groups + graded names", "R": "R · plain AMT, no choice (reference)",
+  "O": "O · oracle: best candidate by the real bar (upper bound)", "free": "Plain AMT, no choice (reference)"};
+const CLABEL = c => XLABEL[c] || P0.methods[c].label;
 let S4B = Object.keys(S4).sort((a, b) => a - b)[0], S4P = 0, s4audio = null, s4raf = null, s4playing = null;
 const NOTE = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 $("s4intro").innerHTML = `Can a user who knows what they want get there by reading the group names? The target is the <b>real continuation</b> of the song (POP909,
  never used to build anything), 32 bars after each of ${(S4[Object.keys(S4)[0]] || {}).n_prefixes || ""} prefixes. At every bar, AMT offers 256 candidate bars; each approach groups and names them; a rule that reads <b>only that approach's names</b>
  picks the group whose name best matches what the real song does next (each checkable claim in a name counts +1 if the real bar has it, −1 if not) and keeps the group's
- typical sample; the next bar is generated from there. All four approaches use the same rule, prefixes and number of candidates; only their groups and names differ.
- <b>R</b> is the reference without any choice: a random candidate of the same 256 at every bar, i.e. plain AMT.
+ typical sample; the next bar is generated from there. All name-based approaches (A–E) use the same rule, prefixes and number of candidates; only their groups and names differ.
+ <b>E</b> keeps D's groups and names but grades every claim by how many of the group's samples have it (for example "Goes to IV (90%)"); the rule
+ then adds the share when the real bar has it and subtracts it when not, instead of counting every claim as ±1.
+ Two references bracket them. <b>R</b> makes no choice: a random candidate of the same 256 at every bar, i.e. plain AMT.
+ <b>O</b> is not name-based: it scores <b>every candidate directly</b> against the real bar (facts matched; ties broken by pitch classes, rhythm and density)
+ and keeps the best, so it shows how close the 256 candidates can get, an upper bound for any way of choosing among them.
+ (Two more variants, finer fact groups with plain or graded names, were tried on 6 prefixes first; they did not clearly beat C and D there, so they were not run on all prefixes.)
  Similarity to the real continuation, per bar and averaged: <b>facts</b> (opening chord, chord vs before, ending, melody reuse, contour, register, activity, accompaniment
  density), <b>pitch classes</b> (cosine of the notes' pitch-class content), <b>rhythm</b> (cosine of the onset patterns on a 16th grid) and
  <b>density</b> (how close the number of notes is to the real bar's: the smaller count divided by the larger, so 0.5 means half or twice as many notes).
  Facts, pitch classes and rhythm do not notice missing chord notes; density does.`;
 $("s4legend").innerHTML = `<span class="sw2" style="background:#d6409f"></span>melody of the chosen continuation<span class="sw2" style="background:#4f9d69"></span>accompaniment
  <span class="sw2" style="background:var(--ink);opacity:.25"></span>real continuation (background)<span class="sw2" style="background:var(--muted)"></span>last prefix bar.
+ Click a bar in a roll to play that approach from there (while the real continuation plays, a click moves it to that bar).
  Above each bar: the group that was chosen; hover for all the options and their scores. Below: facts matched in that bar, and notes in that bar / in the real bar.`;
 function s4table() {
   const D = S4[S4B]; if (!D) { $("s4table").innerHTML = '<span class="muted">not available yet</span>'; return; }
@@ -304,23 +310,18 @@ function s4table() {
   if (S.free) rows.push(["free", S.free, {}]);
   const K = [["fact_match", "Facts matched", v => (100 * v).toFixed(1) + "%"], ["pitch_class", "Pitch-class similarity", v => v.toFixed(2)], ["rhythm", "Rhythm similarity", v => v.toFixed(2)], ["density", "Density similarity", v => v.toFixed(2)]];
   const cell = (r, ci, k, f) => r[k] == null ? "–" : `<b>${f(r[k])}</b>` + (ci[k] ? `<div class="ci">${f(ci[k][0])}–${f(ci[k][1])}</div>` : "");
-  const T = D.tests;
-  const vsR = T ? `<div class="small muted" style="margin-top:6px">Each approach vs R, per prefix (better / worse; Wilcoxon signed-rank, Holm-adjusted over the 10 pairs of each measure):
-     ${K.map(([k, lab]) => `<br>${esc(lab)}: ` + ["A", "B", "C", "D"].map(c => { const t = T[k] && T[k][`${c}-R`]; return t ? `${c} ${t.wins}/${t.losses} (p ${t.p_holm < 0.001 ? "&lt; 0.001" : t.p_holm.toFixed(3)})` : ""; }).join(" · ")).join("")}
-     <br>Between approaches (better / worse, only pairs with Holm-adjusted p &lt; 0.05; every other pair is not distinguishable):
-     ${K.map(([k, lab]) => { const sig = ["A-B", "A-C", "A-D", "B-C", "B-D", "C-D"].map(pr => { const t = T[k] && T[k][pr]; if (!t || t.p_holm >= 0.05) return "";
-       const [a, b] = pr.split("-"), up = t.mean_diff > 0; return `${up ? a : b} &gt; ${up ? b : a} (${up ? t.wins : t.losses}/${up ? t.losses : t.wins})`; }).filter(Boolean);
-       return `<br>${esc(lab)}: ${sig.length ? sig.join(" · ") : "none"}`; }).join("")}</div>` : "";
   $("s4table").innerHTML = `<table><tr><th>Average over ${D.prefixes.length} prefixes, ${S4B} bars (95% interval below)</th>${K.map(([, l]) => `<th class="num">${l}</th>`).join("")}</tr>
-   ${rows.map(([c, r, ci]) => `<tr><td>${esc(CLABEL(c))}</td>${K.map(([k, , f]) => `<td class="num">${cell(r, ci, k, f)}</td>`).join("")}</tr>`).join("")}</table>
-   <div class="small muted" style="margin-top:4px">Similarities run from 0 (unrelated) to 1 (identical). The 95% intervals resample prefixes.</div>${vsR}`;
+   ${rows.map(([c, r, ci]) => `<tr><td>${esc(CLABEL(c))}</td>${K.map(([k, , f]) => `<td class="num">${cell(r, ci, k, f)}</td>`).join("")}</tr>`).join("")}</table>`;
 }
 function s4stopAll() { if (s4audio) { s4audio.pause(); s4audio = null; } cancelAnimationFrame(s4raf); s4playing = null;
   document.querySelectorAll(".s4play").forEach(b => b.textContent = "▶ play"); document.querySelectorAll(".playhead").forEach(l => l.setAttribute("visibility", "hidden")); $("s4truth").textContent = "▶ real continuation"; }
-function s4play(key, clip, beats, lo) {
-  if (s4playing === key) { s4stopAll(); return; }
+function s4play(key, clip, beats, lo, from = null) {   // from: start time in the clip (s); null = from the start, a second click stops
+  if (from == null && s4playing === key) { s4stopAll(); return; }
+  if (from != null && s4playing === key && s4audio && s4audio.readyState >= 1) { s4audio.currentTime = from; return; }
   s4stopAll(); player.stop();
-  s4audio = new Audio(clip); s4playing = key; s4audio.play();
+  s4audio = new Audio(clip); s4playing = key;
+  if (from) { const a = s4audio; a.preload = "auto"; a.addEventListener("loadedmetadata", () => { a.currentTime = from; a.play().catch(() => {}); }, {once: true}); a.load(); }
+  else s4audio.play().catch(() => {});   // a stop right after play rejects the promise: not an error
   const btn = document.querySelector(`.s4play[data-k="${key}"]`); if (btn) btn.textContent = "■ stop"; if (key === "truth") $("s4truth").textContent = "■ real continuation";
   const heads = key === "truth" ? [...document.querySelectorAll(".playhead")] : [...document.querySelectorAll(`.playhead[data-k="${key}"]`)];
   const tick = () => { if (!s4audio) return; const t = s4audio.currentTime; let k = 0; while (k < beats.length - 2 && beats[k + 1] <= t) k++;
@@ -355,7 +356,7 @@ function s4render() {
     g += cd.notes.map(n => rect(n, n[0] < 16 - 0.05 ? "pre" : (n[3] ? "mel" : "acc"))).join("");
     cd.choices.forEach((ch, k) => {
       const bx = x(16 + 4 * k), fm = cd.per_bar.fact_match ? cd.per_bar.fact_match[k] : null;
-      if (c === "R") { if (fm != null) g += `<text class="barsc" x="${bx + 3}" y="${top + H + 13}">facts ${pct(fm)}</text>`;
+      if (c === "R" || c === "O") { if (fm != null) g += `<text class="barsc" x="${bx + 3}" y="${top + H + 13}">facts ${pct(fm)}</text>`;
         const nc = cd.per_bar.notes, ng = cd.per_bar.notes_real;
         if (nc && ng) g += `<text class="barsc" x="${bx + 3}" y="${top + H + 26}">notes ${nc[k]} / ${ng[k]}</text>`; return; }
       const tipTxt = `Chosen: ${ch.name} (score ${ch.score})` + (ch.description ? ` — ${ch.description}` : "") + `\nOptions: ` + ch.options.map(o => `${o.name} [${o.score}]`).join(" · ");
@@ -366,14 +367,26 @@ function s4render() {
       if (nc && ng) g += `<g><title>${nc[k]} notes start in this bar; the real bar has ${ng[k]}</title><text class="barsc" x="${bx + 3}" y="${top + H + 26}">notes ${nc[k]} / ${ng[k]}</text></g>`;
     });
     g += `<text class="barsc" x="${x(lo) + 3}" y="${top - 8}">prefix</text>`;
+    g += `<rect class="bhover" x="0" y="${top}" width="${4 * pb}" height="${H}" visibility="hidden"/>`;
     g += `<line class="playhead" data-k="${c}" data-x0="${left}" data-pb="${pb}" x1="0" x2="0" y1="${top}" y2="${top + H}" stroke="var(--accent)" stroke-width="2" visibility="hidden"/>`;
     const mn = cd.mean || {};
     html += `<div class="roll"><div class="rh"><span class="nm">${esc(CLABEL(c))}</span><button class="b s4play" data-k="${c}">▶ play</button>
       <span class="sc">facts ${pct(mn.fact_match)} · pitch classes ${(mn.pitch_class ?? 0).toFixed(2)} · rhythm ${(mn.rhythm ?? 0).toFixed(2)}${mn.density == null ? "" : ` · density ${mn.density.toFixed(2)}`}</span></div>
-      <div class="rollsvg"><svg width="${W}" height="${top + H + bottom}" viewBox="0 0 ${W} ${top + H + bottom}" role="img" aria-label="piano roll ${c}">${g}</svg></div></div>`;
+      <div class="rollsvg"><svg data-c="${c}" width="${W}" height="${top + H + bottom}" viewBox="0 0 ${W} ${top + H + bottom}" role="img" aria-label="piano roll ${c}"><title>Click a bar to play from it</title>${g}</svg></div></div>`;
   }
   $("s4rolls").innerHTML = html;
   document.querySelectorAll(".s4play").forEach(b => b.onclick = () => { const c = b.dataset.k; s4play(c, p.conds[c].clip, p.conds[c].beats, lo); });
+  // click a bar to play from its start (as on the decisions page); hovering shows the bar
+  const barOf = (svg, e) => { const r = svg.getBoundingClientRect(), xx = (e.clientX - r.left) * W / r.width;
+    return Math.max(0, Math.min(nb / 4 - 1, Math.floor((xx - left) / (4 * pb)))); };
+  document.querySelectorAll("#s4rolls .rollsvg svg").forEach(svg => {
+    const c = svg.dataset.c, hb = svg.querySelector(".bhover");
+    svg.addEventListener("mousemove", e => { const k = barOf(svg, e); hb.setAttribute("x", x(lo + 4 * k)); hb.setAttribute("visibility", "visible"); });
+    svg.addEventListener("mouseleave", () => hb.setAttribute("visibility", "hidden"));
+    svg.addEventListener("click", e => { const k = barOf(svg, e);
+      if (s4playing === "truth") s4play("truth", p.truth.clip, p.truth.beats, lo, p.truth.beats[4 * k]);
+      else s4play(c, p.conds[c].clip, p.conds[c].beats, lo, p.conds[c].beats[4 * k]); });
+  });
 }
 if (Object.keys(S4).length) {
   $("s4bars").innerHTML = Object.keys(S4).length > 1 ? Object.keys(S4).sort((a, b) => a - b).map(b => `<button data-b="${b}">${b} bars</button>`).join("") : "";

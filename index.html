@@ -2,15 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Continuation Directions Explorer</title>
 <style>
 :root{--bg:#fbfaf7;--panel:#fff;--ink:#1d1d1b;--muted:#6b6a65;--line:#e4e1d9;--accent:#2f6fb5;--warn:#c2571a;--chip:#f0eee8;
 --heat0:#f7f4ee;--heat1:#1f3d5c;--single:#9a978d}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#151514;--panel:#1e1e1c;--ink:#ecebe6;--muted:#a19f97;
---line:#34332f;--accent:#7fb0e8;--warn:#f0965c;--chip:#2a2926;--heat0:#1e1e1c;--heat1:#cfe3f7;--single:#77756d}}
-:root[data-theme="dark"]{--bg:#151514;--panel:#1e1e1c;--ink:#ecebe6;--muted:#a19f97;--line:#34332f;--accent:#7fb0e8;--warn:#f0965c;
---chip:#2a2926;--heat0:#1e1e1c;--heat1:#cfe3f7;--single:#77756d}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1280px;margin:0 auto;padding:16px 16px 90px}
@@ -53,16 +50,16 @@ canvas{display:block;max-width:100%}
 body.blind .hide-blind{display:none!important}
 .legend{display:flex;flex-wrap:wrap;gap:2px 12px}.legend span{white-space:nowrap}
 .st0{}.st1{color:var(--accent)}.st2{color:var(--warn)}
+#prefixSel{max-width:calc(100vw - 100px)}
+.sitenav{background:#fff;border-bottom:1px solid #e3e1db}.sitenav .in{max-width:1280px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px}.sitenav .brand{font-weight:650;font-size:15px;color:#1d1d1f;padding:12px 0;margin-right:auto}.sitenav nav{display:flex;flex-wrap:wrap;gap:0 20px}.sitenav nav a{color:#45454b;text-decoration:none;font-size:14px;padding:12px 0 10px;border-bottom:2px solid transparent}.sitenav nav a:hover{color:#2f5d8a;border-bottom-color:#c9d6e4}.sitenav nav a[aria-current="page"]{color:#2f5d8a;border-bottom-color:#2f5d8a;font-weight:600}@media (max-width:640px){.sitenav .brand{padding:9px 0 0;width:100%}.sitenav nav{gap:0 14px}.sitenav nav a{font-size:13px;padding:6px 0 6px}}
 </style>
 </head>
 <body>
+<div class="sitenav"><div class="in"><span class="brand">Continuation directions</span><nav aria-label="Pages"><a href="index.html" aria-current="page">16-beat explorer</a><a href="onebar/index.html">One-bar explorer</a><a href="decisions/index.html">Choosing a continuation</a><a href="accuracy/index.html">Grouping and naming</a></nav></div></div>
 <main>
 <header>
   <h1>Continuation directions: listening explorer</h1>
   <div class="muted small" id="sub"></div>
-  <div class="small"><a href="onebar/index.html">One-bar continuations: clusters and names across prefixes →</a></div>
-  <div class="small"><a href="decisions/index.html">Choosing a continuation: bar by bar or direction first (sequential vs coarse-to-fine) →</a></div>
-  <div class="small"><a href="accuracy/index.html">Grouping and naming compared: previous vs new readings, distance vs fact groups, Qwen vs template names (with audio) →</a></div>
 </header>
 
 <div class="controls">
